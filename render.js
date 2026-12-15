@@ -1,4 +1,4 @@
-// Gera, no GitHub Actions, as artes (post 4:5 e story 9:16) e o story animado de 15 s das notícias que estão na fila.
+// Gera, no GitHub Actions, as artes (post 4:5 e story 9:16) e o story animado de 20 s das notícias que estão na fila.
 // Abre a mesma página de arte que o painel usa, então o resultado é idêntico. Nenhuma chave fica neste código:
 // a RENDER_KEY vem do cofre do GitHub (Secrets).
 import puppeteer from 'puppeteer-core';
@@ -34,7 +34,7 @@ if (process.env.TESTE) {
     return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(v); });
   }, trilha);
   fs.writeFileSync('entrada.bin', Buffer.from(b64, 'base64'));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', 'entrada.bin', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart', '-t', '15.5', 'teste.mp4'], { stdio: 'inherit' });
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', 'entrada.bin', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart', '-t', '20.5', 'teste.mp4'], { stdio: 'inherit' });
   console.log('ENTRADA:', execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,codec_type,width,height', '-of', 'compact', 'entrada.bin']).toString().replace(/\n/g, ' | '));
   console.log('SAIDA:', execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,codec_type,width,height,sample_rate:format=duration,size', '-of', 'compact', 'teste.mp4']).toString().replace(/\n/g, ' | '));
   await navegador.close(); process.exit(0);
@@ -72,7 +72,7 @@ try {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'story-'));
         const entrada = path.join(dir, 'entrada.bin'), saida = path.join(dir, 'story.mp4');
         fs.writeFileSync(entrada, Buffer.from(b64, 'base64'));
-        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', entrada, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart', '-t', '15.5', saida], { stdio: 'inherit' });
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', entrada, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart', '-t', '20.5', saida], { stdio: 'inherit' });
         const form = new FormData();
         form.append('article_id', String(a.id));
         form.append('video', new Blob([fs.readFileSync(saida)], { type: 'video/mp4' }), 'story.mp4');
