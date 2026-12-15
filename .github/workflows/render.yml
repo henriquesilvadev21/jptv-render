@@ -2,6 +2,11 @@ name: Gerar artes e stories
 
 on:
   workflow_dispatch:
+    inputs:
+      teste:
+        description: 'Gerar só um vídeo de teste (não publica nada)'
+        required: false
+        default: 'nao'
 
 # uma geração por vez; as outras esperam na fila
 concurrency:
@@ -25,3 +30,11 @@ jobs:
         env:
           SITE_URL: https://jeffersonpinheirotv.com.br
           RENDER_KEY: ${{ secrets.RENDER_KEY }}
+          TESTE: ${{ inputs.teste == 'sim' && '1' || '' }}
+      - name: Guardar o vídeo de teste
+        if: ${{ inputs.teste == 'sim' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-teste
+          path: teste.mp4
+          retention-days: 1

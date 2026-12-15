@@ -24,6 +24,22 @@ const navegador = await puppeteer.launch({ executablePath: chrome, headless: tru
 const pagina = await navegador.newPage();
 await pagina.goto(`${SITE}/arte`, { waitUntil: 'networkidle0', timeout: 60000 });
 
+// Teste manual: gera um story de exemplo com a trilha "jornal", confere os codecs e guarda o arquivo (não publica nada)
+if (process.env.TESTE) {
+  const t = await chamar('trilha?k=trilhas/jornal.mp3');
+  const trilha = { tipo: t.headers.get('content-type') || 'audio/mpeg', b64: Buffer.from(await t.arrayBuffer()).toString('base64') };
+  const b64 = await pagina.evaluate(async (tr) => {
+    const bin = atob(tr.b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const v = await window.JPArte.video({ video_id: 'DYQoDEK3IEg', title: 'Teste do gerador no GitHub em Ibiporã', summary: '', editoria: 'Polícia' }, {}, 'https://jeffersonpinheirotv.com.br', new Blob([u], { type: tr.tipo }));
+    return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(v); });
+  }, trilha);
+  fs.writeFileSync('entrada.bin', Buffer.from(b64, 'base64'));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', 'entrada.bin', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart', '-t', '15.5', 'teste.mp4'], { stdio: 'inherit' });
+  console.log('ENTRADA:', execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,codec_type,width,height', '-of', 'compact', 'entrada.bin']).toString().replace(/\n/g, ' | '));
+  console.log('SAIDA:', execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,codec_type,width,height,sample_rate:format=duration,size', '-of', 'compact', 'teste.mp4']).toString().replace(/\n/g, ' | '));
+  await navegador.close(); process.exit(0);
+}
+
 const limite = Date.now() + 9 * 60e3;
 let feitos = 0, falhas = 0;
 try {
