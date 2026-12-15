@@ -1,0 +1,27 @@
+name: Gerar artes e stories
+
+on:
+  workflow_dispatch:
+
+# uma geração por vez; as outras esperam na fila
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar o ffmpeg (som AAC e vídeo H.264 para o Instagram)
+        run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: npm install --no-audit --no-fund
+      - name: Gerar o que estiver pendente
+        run: node render.js
+        env:
+          SITE_URL: https://jeffersonpinheirotv.com.br
+          RENDER_KEY: ${{ secrets.RENDER_KEY }}

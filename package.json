@@ -1,0 +1,8 @@
+{
+  "name": "jptv-render",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Gera as artes (post e story) e o story animado do portal, no GitHub Actions",
+  "dependencies": { "puppeteer-core": "^24.0.0" }
+}
