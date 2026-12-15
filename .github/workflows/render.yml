@@ -1,6 +1,9 @@
 name: Gerar artes e stories
 
 on:
+  # confere sozinho a cada 10 minutos se há algo para gerar (não precisa de chave); o site também pode chamar na hora
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
     inputs:
       teste:
